@@ -11,7 +11,15 @@ Dark dots are time already gone. Bright dots are time still ahead. The orange on
 
 ## Install
 
-One file, Python 3.8+ and nothing else. macOS and Linux.
+With [Homebrew](https://brew.sh), on macOS or Linux:
+
+```sh
+brew install wardlive/tap/memento
+```
+
+`brew upgrade memento` brings new versions.
+
+Without Homebrew, it is one file that needs Python 3.8+ and nothing else:
 
 ```sh
 mkdir -p ~/.local/bin
@@ -24,7 +32,8 @@ Make sure `~/.local/bin` is on your `PATH`, then run `memento`.
 ## Use
 
 On the first run memento asks for your birthday and how many years to count.
-Both are saved to `~/.config/memento.json`.
+Both are saved to `~/.config/memento.json`. The years have to go past the age you are now, up to 150.
+If the file goes missing, breaks or no longer fits, memento asks again.
 
 | Key | Action |
 | --- | --- |

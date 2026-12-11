@@ -24,12 +24,20 @@ MODES = ["Now", "Month", "Year", "Life"]
 PAD = 4  # side margin, in chars
 
 
+def check(born, age):
+    """A birthday not in the future and a life that hasn't ended yet, at most 150 years; else ValueError."""
+    if not (age <= 150 and born <= date.today() < add_years(born, age)):
+        raise ValueError
+    return born, age
+
+
 def load():
+    """Your birthday and years from the config, or None when it is missing, broken or out of range."""
     try:
         c = json.loads(CONFIG.read_text())
-        return date.fromisoformat(c["born"]), int(c["age"])
+        return check(date.fromisoformat(c["born"]), int(c["age"]))
     except (OSError, ValueError, KeyError, TypeError):
-        return BORN, AGE
+        return None
 
 
 def save(born, age):
@@ -119,17 +127,25 @@ def years(n, W):
 
 
 def dot_text(days):
-    """How long one dot lasts, in words."""
-    for name, n in (("year", 365.2425), ("month", 30.44), ("week", 7), ("day", 1)):
-        if days >= n * 0.9 or name == "day":
-            v = days / n
-            if abs(v - 1) < 0.005:
-                return f"a dot is a {name}"
-            return f"a dot ≈ a {name}" if abs(v - 1) < 0.1 else f"a dot ≈ {v:.1f} {name}s"
+    """How long one dot lasts: a year, or more when the pane is too short for a dot per year."""
+    v = days / 365.2425
+    if abs(v - 1) < 0.005:
+        return "a dot is a year"
+    return "a dot ≈ a year" if abs(v - 1) < 0.1 else f"a dot ≈ {v:.1f} years"
+
+
+def cursor(visible):
+    try:
+        curses.curs_set(visible)
+    except curses.error:  # some terminals (vt100) can't hide the cursor
+        pass
 
 
 def setup_colors():
-    curses.use_default_colors()
+    try:
+        curses.use_default_colors()
+    except curses.error:  # no colours: past dim, ahead bold, and ◉ still marks now
+        return [curses.A_DIM, curses.A_BOLD, curses.A_BOLD]
     rich = curses.COLORS >= 256
     curses.init_pair(1, 238 if rich else curses.COLOR_BLACK, -1)   # past: dark, time that is gone
     curses.init_pair(2, 208 if rich else curses.COLOR_YELLOW, -1)  # now
@@ -193,12 +209,12 @@ def ask(scr, y, prompt):
     scr.clrtoeol()
     scr.addnstr(y, 2, prompt, W - 3)
     curses.echo()
-    curses.curs_set(1)
+    cursor(1)
     try:
         return scr.getstr(y, min(W - 2, 2 + len(prompt)), 20).decode(errors="ignore").strip()
     finally:
         curses.noecho()
-        curses.curs_set(0)
+        cursor(0)
 
 
 def settings(scr, born, age):
@@ -207,10 +223,9 @@ def settings(scr, born, age):
     scr.timeout(-1)
     try:
         new_born = date.fromisoformat(ask(scr, H - 3, f"Birthday YYYY-MM-DD [{born}]: ") or born.isoformat())
-        new_age = int(ask(scr, H - 2, f"Years [{age}]: ") or age)
-        if not 1 <= new_age <= 150 or new_born > date.today():
-            raise ValueError
-        save(new_born, new_age)
+        low = next((a for a in range(1, 151) if add_years(new_born, a) > date.today()), 151)  # past the age reached
+        new_age = int(ask(scr, H - 2, f"Years, {low} to 150 [{age}]: ") or age)
+        save(*check(new_born, new_age))
         return new_born, new_age
     except ValueError:
         scr.move(H - 2, 0)
@@ -221,16 +236,17 @@ def settings(scr, born, age):
         return born, age
 
 
-def run(scr, mode_i, born, age):
-    curses.curs_set(0)
+def run(scr, mode_i, born, age, ask_first):
+    cursor(0)
     colors = setup_colors()
-    if not CONFIG.exists():  # first run: ask for a birthday before showing a life
+    if ask_first:  # no usable config yet: ask for a birthday before showing a life
         draw(scr, MODES[mode_i], born, age, colors)
         born, age = settings(scr, born, age)
     while True:
         mode = MODES[mode_i]
-        scr.timeout(1000 if mode == "Now" else 60_000)  # Now counts the day down by the second
         draw(scr, mode, born, age, colors)
+        # Now counts the day down: wake just after the next second ticks, so no second is skipped
+        scr.timeout(1010 - datetime.now().microsecond // 1000 if mode == "Now" else 60_000)
         key = scr.getch()
         if key == ord("q"):
             return
@@ -280,8 +296,20 @@ def selftest():
     assert {x for _, x in years(50, 81)} == set(range(0, 73, 3)) and years(71, 81)[-1] == (1, 70)
     assert len(layout(70, 81, 3, dense=True)) == 74 and len(layout(50, 81, 3, dense=True)) == 37
     assert len(layout(31, 81, 1)) == 37 and len(layout(24, 81, 1)) == 25  # one full-width row
-    assert dot_text(365.2425) == "a dot is a year" and dot_text(49) == "a dot ≈ 1.6 months"
-    assert dot_text(70 * 365.2425 / 74) == "a dot ≈ a year" and dot_text(500) == "a dot ≈ 1.4 years"
+    assert dot_text(365.2425) == "a dot is a year" and dot_text(500) == "a dot ≈ 1.4 years"
+    assert dot_text(70 * 365.2425 / 74) == "a dot ≈ a year"
+
+    def rejected(born, age):
+        try:
+            check(born, age)
+        except ValueError:
+            return True
+        return False
+
+    today = date.today()
+    turned_34 = add_years(today, -34)  # a 34-year life ends today, so it needs at least 35
+    assert rejected(turned_34, 34) and not rejected(turned_34, 35) and not rejected(turned_34 + timedelta(days=1), 34)
+    assert rejected(today + timedelta(days=1), 80) and rejected(BORN, 151) and rejected(BORN, 0)
 
     class Screen:  # stands in for curses and fails on anything drawn over something else
         def __init__(s, H, W):
@@ -304,12 +332,14 @@ def selftest():
     for H, W in [(8, 40), (12, 60), (16, 81), (20, 81), (45, 150)]:
         for mode in MODES:
             draw(Screen(H, W), mode, BORN, 70, [0, 0, 0])
-    CONFIG = Path(tempfile.mkdtemp()) / "memento.json"
-    assert load() == (BORN, AGE)
-    CONFIG.write_text("{broken")
-    assert load() == (BORN, AGE)
-    save(date(2000, 5, 1), 80)
-    assert load() == (date(2000, 5, 1), 80)
+    with tempfile.TemporaryDirectory() as tmp:
+        CONFIG = Path(tmp) / "memento.json"
+        assert load() is None  # no config yet
+        for bad in ("{broken", '{"born": "1990-01-01", "age": 0}', '{"born": "1990-01-01", "age": 30}', "[]"):
+            CONFIG.write_text(bad)
+            assert load() is None, bad
+        save(date(2000, 5, 1), 80)
+        assert load() == (date(2000, 5, 1), 80)
     print("ok")
 
 
@@ -320,12 +350,16 @@ if __name__ == "__main__":
     ap.add_argument("--mode", choices=[m.lower() for m in MODES], default="now")
     ap.add_argument("--test", action="store_true", help="self-check")
     a = ap.parse_args()
-    if a.age is not None and not 1 <= a.age <= 150:
-        ap.error("--age: 1 to 150")
     if a.test:
         selftest()
     else:
-        born, age = load()
+        saved = load()
+        born, age = saved or (BORN, AGE)
+        born, age = a.born or born, age if a.age is None else a.age
+        try:
+            check(born, age)
+        except ValueError:
+            ap.error("--born can't be in the future, --age has to be more than the years already lived, at most 150")
         report_resume()
         locale.setlocale(locale.LC_ALL, "")
-        curses.wrapper(run, [m.lower() for m in MODES].index(a.mode), a.born or born, a.age or age)
+        curses.wrapper(run, [m.lower() for m in MODES].index(a.mode), born, age, saved is None)
