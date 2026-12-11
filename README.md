@@ -2,12 +2,11 @@
 
 *Memento mori, in your terminal.*
 
-What is left of the month, the year and your life, drawn as dots.
+What is left of your life, the year, the month and today, drawn as dots.
 Dark dots are time already gone. Bright dots are time still ahead. The orange one is now.
 
 <p align="center">
-  <img src="assets/year.svg" alt="memento in Year mode: 21 days left" width="49%">
-  <img src="assets/life.svg" alt="memento in Life mode, a dot per year: about 33 years left" width="49%">
+  <img src="assets/now.svg" alt="memento: a dot per year of life, then the year, the month and today, counting down" width="80%">
 </p>
 
 ## Install
@@ -29,29 +28,28 @@ Both are saved to `~/.config/memento.json`.
 
 | Key | Action |
 | --- | --- |
-| `Tab` | Next mode: Month, Year, Life. `Shift+Tab` goes back |
-| `u` | In Life: what a dot stands for, `auto`, `years` or `quarters` |
+| `←` `→` | Switch mode: Now, Month, Year, Life |
 | `s` | Settings: birthday and years |
 | `q` | Quit |
 
 ```sh
-memento --mode life          # start in Life mode
+memento --mode life          # start in Life instead of Now
 memento --age 90             # count to 90 for this run only
 memento --test               # self-check
 ```
 
 ## Modes
 
-- **Month.** A dot a day, spread across the pane.
+- **Now.** Everything on one screen: your life, the year, the month in one row,
+  and today as 24 hours with a countdown that ticks every second.
+- **Month.** One row across the pane.
 - **Year.** A dot a day, give or take.
-- **Life.** From your birthday to the age you set. `u` picks what a dot is:
-  `auto` fills the pane, `years` puts a decade in each row, `quarters` gives a dot to every three months.
-  The line at the top says what one dot is right now.
+- **Life.** A dot is a year, from your birthday to the age you set.
 
-Every grid is a clean rectangle across the full width of the pane, with equal margins.
-memento works the spacing out from the size of the pane, so that the number of dots comes as close
-as it can to the days or years it stands for. When they can't match exactly, each dot is an equal
-share of the time. Resize the pane and the grid follows.
+Every grid spans the full width of the pane, between equal margins, and follows the pane as you resize it.
+memento works the spacing out from the size of the pane. For the month, the year and today, it picks
+the dot count closest to the days or hours, and each dot is an equal share of the time.
+A life is always exact: one dot, one year, in as few rows as fit, each row stretched across the pane.
 
 ## Keep it open in Rex
 
