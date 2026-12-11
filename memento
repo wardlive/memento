@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """memento: what is left of the month, the year and a life.
 
-Tab, ←/→, 1–3 or a mouse click switch the mode, s opens settings, q quits.
+Tab switches the mode, u (in Life) what a dot stands for, s opens settings, q quits.
 Settings are saved to ~/.config/memento.json. Self-check: memento --test
 """
 import argparse
@@ -56,7 +56,7 @@ def add_years(d, years):
 
 
 def span(mode, now, born, age):
-    """Start and end of the period, and how many grid cells it has (days or months)."""
+    """Start and end of the period, and how many grid cells it has (days, or years for a life)."""
     today = datetime(now.year, now.month, now.day)
     if mode == "Month":
         start = today.replace(day=1)
@@ -68,7 +68,7 @@ def span(mode, now, born, age):
         return start, end, (end - start).days
     start = datetime.combine(born, datetime.min.time())
     end = datetime.combine(add_years(born, age), datetime.min.time())
-    return start, end, age * 12
+    return start, end, age
 
 
 def left_text(mode, left):
@@ -79,14 +79,38 @@ def left_text(mode, left):
     return f"{days} {'day' if days == 1 else 'days'} {h} h left"
 
 
-def layout(mode, cells, W, H):
-    """Left margin and dot positions: dots 2 chars apart across the width, equal margins on both sides.
-    A month is one dot per day. A year or a life is full rows only, as many as gets closest to `cells`;
-    each dot is then an equal share of the period."""
+def layout(cells, W, H):
+    """Left margin and dot positions. Every grid is a full rectangle across the same width, between
+    equal margins. The spacing is the one whose dot count comes closest to `cells`, so a dot is
+    a day, a year... or, when nothing fits exactly, an equal share of the period."""
     cols = max(1, (W - 2 * PAD + 1) // 2)
-    left = max(0, (W - (2 * cols - 1)) // 2)
-    n = cells if mode == "Month" else cols * max(1, min(H - 6, round(cells / cols)))
-    return left, [(i // cols, i % cols * 2) for i in range(n)]
+    width = 2 * cols - 2  # from the first dot to the last one
+    left = max(0, (W - width - 1) // 2)
+    gh = max(1, H - 6)
+    best = None
+    for sx in range(2, max(2, width) + 1):
+        if width % sx:
+            continue  # the last dot has to land on the right edge
+        c = width // sx + 1
+        r = min(gh, max(1, round(cells / c)))
+        sy = max(1, min(round(sx / 2), (gh - 1) // (r - 1))) if r > 1 else 1
+        if sx > 4 * sy:
+            continue  # cells this flat stop looking like a grid (a char is ~2x taller than wide)
+        miss = max(c * r, cells) / min(c * r, cells)
+        if best is None or miss < best[0]:
+            best = (miss, c, r, sx, sy)
+    _, c, r, sx, sy = best
+    return left, [(i // c * sy, i % c * sx) for i in range(c * r)]
+
+
+def dot_text(days):
+    """How long one dot lasts, in words."""
+    for name, n in (("year", 365.2425), ("quarter", 91.31), ("month", 30.44), ("week", 7), ("day", 1)):
+        if days >= n * 0.95 or name == "day":
+            v = days / n
+            if abs(v - 1) < 0.005:
+                return f"a dot is a {name}"
+            return f"a dot ≈ a {name}" if abs(v - 1) < 0.05 else f"a dot ≈ {v:.1f} {name}s"
 
 
 def setup_colors():
@@ -98,15 +122,17 @@ def setup_colors():
     return [curses.color_pair(i) | curses.A_BOLD for i in (1, 2, 3)]
 
 
-def draw(scr, mode_i, born, age, colors):
+def draw(scr, mode_i, born, age, colors, unit="auto"):
     scr.erase()
     H, W = scr.getmaxyx()
     now = datetime.now()
     mode = MODES[mode_i]
     start, end, cells = span(mode, now, born, age)
+    if mode == "Life":  # auto asks for more dots than fit, so the grid fills the pane
+        cells = {"auto": 10 ** 6, "years": cells, "quarters": cells * 4}[unit]
     p = min(max((now - start) / (end - start), 0.0), 1.0)
     past, current, ahead = colors
-    left, dots = layout(mode, cells, W, H)
+    left, dots = layout(cells, W, H)
 
     def put(y, x, s, attr=0):
         if 0 <= y < H and 0 <= x < W - 1:
@@ -116,11 +142,15 @@ def draw(scr, mode_i, born, age, colors):
     for i, m in enumerate(MODES):
         put(0, x, f" {m} ", curses.A_REVERSE if i == mode_i else curses.A_DIM)
         x += len(m) + 3
-    put(2, left, left_text(mode, end - now), ahead)
+    text = left_text(mode, end - now)
+    put(2, left, text, ahead)
+    if mode == "Life":
+        put(2, left + len(text) + 3, f"{unit} · {dot_text((end - start).days / len(dots))}", curses.A_DIM)
     done = int(p * len(dots))
     for i, (y, x) in enumerate(dots):
         put(4 + y, left + x, "◉" if i == done else "●", past if i < done else current if i == done else ahead)
-    put(H - 1, left, "tab/←→/click mode · s settings · q quit", curses.A_DIM)
+    hint = " · u auto/years/quarters" if mode == "Life" else ""
+    put(H - 1, left, f"tab mode{hint} · s settings · q quit", curses.A_DIM)
     scr.refresh()
 
 
@@ -163,24 +193,24 @@ def settings(scr, born, age):
 def run(scr, mode_i, born, age):
     curses.curs_set(0)
     colors = setup_colors()
-    curses.mousemask(curses.BUTTON1_CLICKED | curses.BUTTON1_PRESSED)
     scr.timeout(60_000)  # redraw once a minute; a resize or a key redraws at once
+    units, unit_i = ("auto", "years", "quarters"), 0
     if not CONFIG.exists():  # first run: ask for a birthday before showing a life
         draw(scr, mode_i, born, age, colors)
         born, age = settings(scr, born, age)
     while True:
-        draw(scr, mode_i, born, age, colors)
+        draw(scr, mode_i, born, age, colors, units[unit_i])
         key = scr.getch()
         if key == ord("q"):
             return
-        if key == ord("s"):
+        if key == ord("u"):
+            unit_i = (unit_i + 1) % len(units)
+        elif key == ord("s"):
             born, age = settings(scr, born, age)
-        elif key in (9, ord(" "), ord("l"), curses.KEY_RIGHT, curses.KEY_MOUSE):
+        elif key == 9:  # Tab
             mode_i = (mode_i + 1) % len(MODES)
-        elif key in (curses.KEY_BTAB, curses.KEY_LEFT, ord("h")):
+        elif key == curses.KEY_BTAB:  # Shift+Tab
             mode_i = (mode_i - 1) % len(MODES)
-        elif ord("1") <= key < ord("1") + len(MODES):
-            mode_i = key - ord("1")
 
 
 def selftest():
@@ -190,24 +220,23 @@ def selftest():
     assert (end - now).days == 21 and cells == 365
     _, end, cells = span("Month", now, BORN, 70)
     assert end == datetime(2027, 1, 1) and cells == 31
-    _, end, _ = span("Life", now, date(1996, 2, 29), 70)
-    assert end == datetime(2066, 2, 28)
+    _, end, cells = span("Life", now, date(1996, 2, 29), 70)
+    assert end == datetime(2066, 2, 28) and cells == 70
     assert left_text("Life", timedelta(days=13211)) == "≈ 36 years · 13,211 days left"
     assert left_text("Year", timedelta(days=1, hours=5)) == "1 day 5 h left"
     for W, H in [(80, 20), (81, 20), (150, 45), (30, 10), (5, 3)]:
-        for mode, cells in [("Month", 31), ("Year", 365), ("Life", 816)]:
-            left, dots = layout(mode, cells, W, H)
-            assert len(set(dots)) == len(dots) and dots[0] == (0, 0), (mode, W, H)
-            if mode == "Month":
-                assert len(dots) == cells
-                continue
+        for cells in (28, 31, 365, 70, 280, 10 ** 6):
+            left, dots = layout(cells, W, H)
             rows = {}
             for y, x in dots:
                 rows.setdefault(y, []).append(x)
-            assert len({tuple(v) for v in rows.values()}) == 1, (mode, W, H)  # full rectangle, no tail
-            assert len(rows) <= max(1, H - 6), (mode, W, H)
+            assert len(set(dots)) == len(dots) and dots[0] == (0, 0), (cells, W, H)
+            assert len({tuple(v) for v in rows.values()}) == 1, (cells, W, H)  # full rectangle, no tail
+            assert max(rows) <= max(0, H - 7), (cells, W, H)  # fits above the footer
             right = W - 1 - (left + max(rows[0]))
-            assert abs(left - right) <= 1, (mode, W, H, left, right)  # equal margins
+            assert abs(left - right) <= 1, (cells, W, H, left, right)  # same full width, equal margins
+    assert len(layout(70, 81, 20)[1]) == 70 and len(layout(28, 81, 20)[1]) == 28  # exact when it fits
+    assert dot_text(365.2425) == "a dot is a year" and dot_text(49) == "a dot ≈ 1.6 months"
     CONFIG = Path(tempfile.mkdtemp()) / "memento.json"
     assert load() == (BORN, AGE)
     CONFIG.write_text("{broken")

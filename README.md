@@ -7,7 +7,7 @@ Dark dots are time already gone. Bright dots are time still ahead. The orange on
 
 <p align="center">
   <img src="assets/year.svg" alt="memento in Year mode: 21 days left" width="49%">
-  <img src="assets/life.svg" alt="memento in Life mode: about 43 years left" width="49%">
+  <img src="assets/life.svg" alt="memento in Life mode, a dot per year: about 33 years left" width="49%">
 </p>
 
 ## Install
@@ -29,7 +29,8 @@ Both are saved to `~/.config/memento.json`.
 
 | Key | Action |
 | --- | --- |
-| `Tab` `←` `→` `1` `2` `3` or a click | Switch between Month, Year and Life |
+| `Tab` | Next mode: Month, Year, Life. `Shift+Tab` goes back |
+| `u` | In Life: what a dot stands for, `auto`, `years` or `quarters` |
 | `s` | Settings: birthday and years |
 | `q` | Quit |
 
@@ -41,12 +42,16 @@ memento --test               # self-check
 
 ## Modes
 
-- **Month.** One dot per day.
-- **Year.** Dots fill the width of the pane in whole rows, so the grid is always a clean rectangle.
-  Each dot is an equal share of the year, close to one day.
-- **Life.** The same, from your birthday to the age you set.
+- **Month.** A dot a day, spread across the pane.
+- **Year.** A dot a day, give or take.
+- **Life.** From your birthday to the age you set. `u` picks what a dot is:
+  `auto` fills the pane, `years` puts a decade in each row, `quarters` gives a dot to every three months.
+  The line at the top says what one dot is right now.
 
-The grid follows the size of the pane and redraws as soon as you resize it.
+Every grid is a clean rectangle across the full width of the pane, with equal margins.
+memento works the spacing out from the size of the pane, so that the number of dots comes as close
+as it can to the days or years it stands for. When they can't match exactly, each dot is an equal
+share of the time. Resize the pane and the grid follows.
 
 ## Keep it open in Rex
 

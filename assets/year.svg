@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="768" height="360" viewBox="0 0 768 360" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16">
-<rect x="0" y="0" width="768" height="360" rx="12" fill="#1c1d1c"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="778" height="444" viewBox="0 0 778 444" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16">
+<rect x="0" y="0" width="778" height="444" rx="12" fill="#1c1d1c"/>
 <text x="28.8" y="27.1" fill="#8a8a8a" xml:space="preserve"> Month </text>
 <rect x="105.6" y="14.0" width="57.6" height="17" fill="#d0d4d0"/>
 <text x="105.6" y="27.1" fill="#1c1d1c" xml:space="preserve"> Year </text>
@@ -41,6 +41,7 @@
 <circle cx="676.8" cy="106.5" r="4" fill="#444444"/>
 <circle cx="696.0" cy="106.5" r="4" fill="#444444"/>
 <circle cx="715.2" cy="106.5" r="4" fill="#444444"/>
+<circle cx="734.4" cy="106.5" r="4" fill="#444444"/>
 <circle cx="43.2" cy="127.5" r="4" fill="#444444"/>
 <circle cx="62.4" cy="127.5" r="4" fill="#444444"/>
 <circle cx="81.6" cy="127.5" r="4" fill="#444444"/>
@@ -77,6 +78,7 @@
 <circle cx="676.8" cy="127.5" r="4" fill="#444444"/>
 <circle cx="696.0" cy="127.5" r="4" fill="#444444"/>
 <circle cx="715.2" cy="127.5" r="4" fill="#444444"/>
+<circle cx="734.4" cy="127.5" r="4" fill="#444444"/>
 <circle cx="43.2" cy="148.5" r="4" fill="#444444"/>
 <circle cx="62.4" cy="148.5" r="4" fill="#444444"/>
 <circle cx="81.6" cy="148.5" r="4" fill="#444444"/>
@@ -113,6 +115,7 @@
 <circle cx="676.8" cy="148.5" r="4" fill="#444444"/>
 <circle cx="696.0" cy="148.5" r="4" fill="#444444"/>
 <circle cx="715.2" cy="148.5" r="4" fill="#444444"/>
+<circle cx="734.4" cy="148.5" r="4" fill="#444444"/>
 <circle cx="43.2" cy="169.5" r="4" fill="#444444"/>
 <circle cx="62.4" cy="169.5" r="4" fill="#444444"/>
 <circle cx="81.6" cy="169.5" r="4" fill="#444444"/>
@@ -149,6 +152,7 @@
 <circle cx="676.8" cy="169.5" r="4" fill="#444444"/>
 <circle cx="696.0" cy="169.5" r="4" fill="#444444"/>
 <circle cx="715.2" cy="169.5" r="4" fill="#444444"/>
+<circle cx="734.4" cy="169.5" r="4" fill="#444444"/>
 <circle cx="43.2" cy="190.5" r="4" fill="#444444"/>
 <circle cx="62.4" cy="190.5" r="4" fill="#444444"/>
 <circle cx="81.6" cy="190.5" r="4" fill="#444444"/>
@@ -185,6 +189,7 @@
 <circle cx="676.8" cy="190.5" r="4" fill="#444444"/>
 <circle cx="696.0" cy="190.5" r="4" fill="#444444"/>
 <circle cx="715.2" cy="190.5" r="4" fill="#444444"/>
+<circle cx="734.4" cy="190.5" r="4" fill="#444444"/>
 <circle cx="43.2" cy="211.5" r="4" fill="#444444"/>
 <circle cx="62.4" cy="211.5" r="4" fill="#444444"/>
 <circle cx="81.6" cy="211.5" r="4" fill="#444444"/>
@@ -221,6 +226,7 @@
 <circle cx="676.8" cy="211.5" r="4" fill="#444444"/>
 <circle cx="696.0" cy="211.5" r="4" fill="#444444"/>
 <circle cx="715.2" cy="211.5" r="4" fill="#444444"/>
+<circle cx="734.4" cy="211.5" r="4" fill="#444444"/>
 <circle cx="43.2" cy="232.5" r="4" fill="#444444"/>
 <circle cx="62.4" cy="232.5" r="4" fill="#444444"/>
 <circle cx="81.6" cy="232.5" r="4" fill="#444444"/>
@@ -257,6 +263,7 @@
 <circle cx="676.8" cy="232.5" r="4" fill="#444444"/>
 <circle cx="696.0" cy="232.5" r="4" fill="#444444"/>
 <circle cx="715.2" cy="232.5" r="4" fill="#444444"/>
+<circle cx="734.4" cy="232.5" r="4" fill="#444444"/>
 <circle cx="43.2" cy="253.5" r="4" fill="#444444"/>
 <circle cx="62.4" cy="253.5" r="4" fill="#444444"/>
 <circle cx="81.6" cy="253.5" r="4" fill="#444444"/>
@@ -293,6 +300,7 @@
 <circle cx="676.8" cy="253.5" r="4" fill="#444444"/>
 <circle cx="696.0" cy="253.5" r="4" fill="#444444"/>
 <circle cx="715.2" cy="253.5" r="4" fill="#444444"/>
+<circle cx="734.4" cy="253.5" r="4" fill="#444444"/>
 <circle cx="43.2" cy="274.5" r="4" fill="#444444"/>
 <circle cx="62.4" cy="274.5" r="4" fill="#444444"/>
 <circle cx="81.6" cy="274.5" r="4" fill="#444444"/>
@@ -329,6 +337,7 @@
 <circle cx="676.8" cy="274.5" r="4" fill="#444444"/>
 <circle cx="696.0" cy="274.5" r="4" fill="#444444"/>
 <circle cx="715.2" cy="274.5" r="4" fill="#444444"/>
+<circle cx="734.4" cy="274.5" r="4" fill="#444444"/>
 <circle cx="43.2" cy="295.5" r="4" fill="#444444"/>
 <circle cx="62.4" cy="295.5" r="4" fill="#444444"/>
 <circle cx="81.6" cy="295.5" r="4" fill="#444444"/>
@@ -365,5 +374,6 @@
 <circle cx="676.8" cy="295.5" r="4" fill="#ffffff"/>
 <circle cx="696.0" cy="295.5" r="4" fill="#ffffff"/>
 <circle cx="715.2" cy="295.5" r="4" fill="#ffffff"/>
-<text x="38.4" y="342.1" fill="#8a8a8a">tab/←→/click mode · s settings · q quit</text>
+<circle cx="734.4" cy="295.5" r="4" fill="#ffffff"/>
+<text x="38.4" y="426.1" fill="#8a8a8a">tab mode · s settings · q quit</text>
 </svg>
